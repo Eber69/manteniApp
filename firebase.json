@@ -1,0 +1,34 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "manteniapp-produccion",
+          "appId": "1:671146391660:android:3b3492d883ee1a0432c049",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "manteniapp-produccion",
+          "configurations": {
+            "android": "1:671146391660:android:3b3492d883ee1a0432c049",
+            "ios": "1:671146391660:ios:75513b3f1a9423f132c049",
+            "macos": "1:671146391660:ios:75513b3f1a9423f132c049",
+            "web": "1:671146391660:web:365fbede83be1dd732c049",
+            "windows": "1:671146391660:web:80255603aa1eaf0432c049"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "nam5",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "671146391660",
+    "project_id": "manteniapp-produccion",
+    "storage_bucket": "manteniapp-produccion.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:671146391660:android:3b3492d883ee1a0432c049",
+        "android_client_info": {
+          "package_name": "com.example.manteni_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABr0sKcelUjI-Wk-7VFff57abi8L5ILto"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:671146391660:android:937f9214d4cc56b832c049",
+        "android_client_info": {
+          "package_name": "com.example.manteniappi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABr0sKcelUjI-Wk-7VFff57abi8L5ILto"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.rol;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+    
+    function isTecnico() {
+      return isAuthenticated() && getUserRole() == 'tecnico';
+    }
+    
+    function isUsuarioComun() {
+      return isAuthenticated() && getUserRole() == 'usuario';
+    }
+    
+    match /users/{userId} {
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+      allow create: if (isAdmin() && (request.resource.data.rol == 'tecnico' || request.resource.data.rol == 'admin')) ||
+                      (request.resource.data.rol == 'usuario' && request.auth.uid == userId);
+      allow update, delete: if isAdmin();
+    }
+    
+    match /equipos/{equipoId} {
+      allow read: if isAdmin() || isTecnico();
+      allow create, update, delete: if isAdmin();
+    }
+    
+    match /reportes_fallas/{reporteId} {
+      allow read: if isAdmin() || isTecnico() || 
+                    (isUsuarioComun() && resource.data.reportadoPor == request.auth.uid);
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isTecnico();
+      allow delete: if isAdmin();
+    }
+    
+    match /mantenimientos/{mantenimientoId} {
+      allow read: if isAdmin() || isTecnico();
+      allow create: if isAdmin() || (isTecnico() && request.resource.data.tecnicoId == request.auth.uid);
+      allow update: if isAdmin() || (isTecnico() && resource.data.tecnicoId == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+    
+    match /notificaciones/{notifId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']);
+    }
+  }
+}
