@@ -14,7 +14,7 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        // ✅ AGREGADO: Habilitar desugaring
+        // Habilitar desugaring
         isCoreLibraryDesugaringEnabled = true
         
         sourceCompatibility = JavaVersion.VERSION_11
@@ -26,13 +26,13 @@ android {
     }
 
     defaultConfig {
-    applicationId = "com.example.manteni_app"
-    minSdk = flutter.minSdkVersion
-    targetSdk = 34  // ← Cambiar de flutter.targetSdkVersion a 34
-    versionCode = flutter.versionCode
-    versionName = flutter.versionName
-    multiDexEnabled = true
-}
+        applicationId = "com.example.manteni_app"
+        minSdk = flutter.minSdkVersion
+        targetSdk = 34
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+        multiDexEnabled = true
+    }
 
     buildTypes {
         release {
@@ -45,7 +45,6 @@ flutter {
     source = "../.."
 }
 
-// ✅ AGREGADO: Dependencias necesarias
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

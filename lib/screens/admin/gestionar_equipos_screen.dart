@@ -4,6 +4,7 @@ import '../../providers/data_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/equipo_model.dart';
 import 'package:intl/intl.dart';
+import '../historial_equipo_screen.dart';
 
 class GestionarEquiposScreen extends StatelessWidget {
   const GestionarEquiposScreen({Key? key}) : super(key: key);
@@ -226,7 +227,27 @@ class GestionarEquiposScreen extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar')),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => HistorialEquipoScreen(equipo: equipo),
+                ),
+              );
+            },
+            icon: const Icon(Icons.history),
+            label: const Text('Ver Historial'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
         ],
       ),
     );

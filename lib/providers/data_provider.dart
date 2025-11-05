@@ -44,6 +44,11 @@ class DataProvider with ChangeNotifier {
     return _firestoreService.obtenerReportesPorUsuario(uid);
   }
 
+  // Obtener reportes por equipo (NUEVO)
+  Stream<List<ReporteFalla>> obtenerReportesPorEquipo(String equipoId) {
+    return _firestoreService.obtenerReportesPorEquipo(equipoId);
+  }
+
   Future<String> crearReporte(ReporteFalla reporte) async {
     String id = await _firestoreService.crearReporte(reporte);
     notifyListeners();
@@ -57,6 +62,7 @@ class DataProvider with ChangeNotifier {
 
   // ==================== MANTENIMIENTOS ====================
   
+  // Obtener mantenimientos por equipo (NUEVO)
   Stream<List<Mantenimiento>> obtenerMantenimientosPorEquipo(String equipoId) {
     return _firestoreService.obtenerMantenimientosPorEquipo(equipoId);
   }

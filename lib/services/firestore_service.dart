@@ -95,6 +95,24 @@ class FirestoreService {
         .map((snapshot) => snapshot.docs.map((doc) => ReporteFalla.fromFirestore(doc)).toList());
   }
 
+  // Obtener reportes por equipo (NUEVO)
+  Stream<List<ReporteFalla>> obtenerReportesPorEquipo(String equipoId) {
+    return _firestore
+        .collection('reportes_fallas')
+        .where('equipoId', isEqualTo: equipoId)
+        .snapshots()
+        .map((snapshot) {
+          final reportes = snapshot.docs
+              .map((doc) => ReporteFalla.fromFirestore(doc))
+              .toList();
+          
+          // Ordenar por fecha (más reciente primero)
+          reportes.sort((a, b) => b.fechaReporte.compareTo(a.fechaReporte));
+          
+          return reportes;
+        });
+  }
+
   // Actualizar reporte
   Future<void> actualizarReporte(String id, Map<String, dynamic> data) async {
     try {
@@ -127,23 +145,43 @@ class FirestoreService {
     }
   }
 
-  // Obtener mantenimientos de un equipo
+  // Obtener mantenimientos de un equipo (ACTUALIZADO)
   Stream<List<Mantenimiento>> obtenerMantenimientosPorEquipo(String equipoId) {
     return _firestore
         .collection('mantenimientos')
         .where('equipoId', isEqualTo: equipoId)
-        .orderBy('fechaProgramada', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => Mantenimiento.fromFirestore(doc)).toList());
+        .map((snapshot) {
+          final mantenimientos = snapshot.docs
+              .map((doc) => Mantenimiento.fromFirestore(doc))
+              .toList();
+          
+          // Ordenar por fecha (más reciente primero)
+          mantenimientos.sort((a, b) {
+            final fechaA = a.fechaRealizada ?? a.fechaProgramada;
+            final fechaB = b.fechaRealizada ?? b.fechaProgramada;
+            return fechaB.compareTo(fechaA);
+          });
+          
+          return mantenimientos;
+        });
   }
 
   // Obtener todos los mantenimientos (bitácora)
   Stream<List<Mantenimiento>> obtenerTodosMantenimientos() {
     return _firestore
         .collection('mantenimientos')
-        .orderBy('fechaProgramada', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => Mantenimiento.fromFirestore(doc)).toList());
+        .map((snapshot) {
+          final mantenimientos = snapshot.docs
+              .map((doc) => Mantenimiento.fromFirestore(doc))
+              .toList();
+          
+          // Ordenar en memoria
+          mantenimientos.sort((a, b) => b.fechaProgramada.compareTo(a.fechaProgramada));
+          
+          return mantenimientos;
+        });
   }
 
   // Obtener mantenimientos de un técnico
@@ -151,9 +189,17 @@ class FirestoreService {
     return _firestore
         .collection('mantenimientos')
         .where('tecnicoId', isEqualTo: tecnicoId)
-        .orderBy('fechaProgramada', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => Mantenimiento.fromFirestore(doc)).toList());
+        .map((snapshot) {
+          final mantenimientos = snapshot.docs
+              .map((doc) => Mantenimiento.fromFirestore(doc))
+              .toList();
+          
+          // Ordenar en memoria
+          mantenimientos.sort((a, b) => b.fechaProgramada.compareTo(a.fechaProgramada));
+          
+          return mantenimientos;
+        });
   }
 
   // Actualizar mantenimiento
