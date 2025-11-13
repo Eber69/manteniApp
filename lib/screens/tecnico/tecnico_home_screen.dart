@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/data_provider.dart';
 import '../../models/equipo_model.dart';
 import '../../models/reporte_model.dart';
 import '../../models/mantenimiento_model.dart';
+import '../../widgets/notification_button.dart';
+import '../../services/notification_service.dart';
 import 'completar_mantenimiento_screen.dart';
 
 class TecnicoHomeScreen extends StatelessWidget {
@@ -22,6 +25,7 @@ class TecnicoHomeScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Panel de Técnico'),
           actions: [
+            const NotificationButton(),
             IconButton(
               icon: const Icon(Icons.logout),
               onPressed: () async {
@@ -386,6 +390,31 @@ class TecnicoHomeScreen extends StatelessWidget {
                   'estado': nuevoEstado,
                   if (nuevoEstado == 'resuelto') 'fechaResolucion': DateTime.now(),
                 });
+
+                // ✅ SI SE RESOLVIÓ: Notificar al usuario + todos los admins
+                if (nuevoEstado == 'resuelto') {
+                  // 1. Notificar al usuario que creó el reporte
+                  await NotificationService().notificarReporteResuelto(
+                    userId: reporte.reportadoPor,
+                    equipoNombre: reporte.equipoNombre,
+                    reporteId: reporte.id,
+                  );
+
+                  // 2. Notificar a todos los admins
+                  final usuarios = await FirebaseFirestore.instance
+                      .collection('users')
+                      .where('rol', isEqualTo: 'admin')
+                      .get();
+
+                  for (var doc in usuarios.docs) {
+                    await NotificationService().notificarReporteResuelto(
+                      userId: doc.id,
+                      equipoNombre: reporte.equipoNombre,
+                      reporteId: reporte.id,
+                    );
+                  }
+                }
+
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(

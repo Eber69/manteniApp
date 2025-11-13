@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/data_provider.dart';
 import '../../models/equipo_model.dart';
 import '../../models/reporte_model.dart';
+import '../../widgets/notification_button.dart';
 import 'crear_reporte_screen.dart';
 
 class UsuarioHomeScreen extends StatelessWidget {
@@ -21,6 +22,7 @@ class UsuarioHomeScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('ManteniApp'),
           actions: [
+            const NotificationButton(),
             IconButton(
               icon: const Icon(Icons.logout),
               onPressed: () async {

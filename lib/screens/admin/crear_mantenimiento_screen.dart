@@ -5,6 +5,7 @@ import '../../providers/data_provider.dart';
 import '../../models/equipo_model.dart';
 import '../../models/usuario_model.dart';
 import '../../models/mantenimiento_model.dart';
+import '../../services/notification_service.dart';
 
 class CrearMantenimientoScreen extends StatefulWidget {
   const CrearMantenimientoScreen({Key? key}) : super(key: key);
@@ -378,7 +379,6 @@ class _CrearMantenimientoScreenState extends State<CrearMantenimientoScreen> {
     try {
       final dataProvider = Provider.of<DataProvider>(context, listen: false);
 
-      // Buscar equipo y técnico por ID
       final equipoSeleccionado = _equipos.firstWhere((e) => e.id == _equipoSeleccionadoId);
       final tecnicoSeleccionado = _tecnicos.firstWhere((t) => t.uid == _tecnicoSeleccionadoId);
 
@@ -397,6 +397,13 @@ class _CrearMantenimientoScreenState extends State<CrearMantenimientoScreen> {
       );
 
       await dataProvider.crearMantenimiento(nuevoMantenimiento);
+
+      // ✅ NOTIFICAR al técnico asignado
+      await NotificationService().notificarMantenimientoProgramado(
+        tecnicoId: tecnicoSeleccionado.uid,
+        equipoNombre: equipoSeleccionado.nombre,
+        fechaProgramada: _fechaProgramada,
+      );
 
       if (!mounted) return;
       

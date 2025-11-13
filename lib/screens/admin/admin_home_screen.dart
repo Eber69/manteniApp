@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/data_provider.dart';
+import '../../widgets/notification_button.dart';
 import 'gestionar_equipos_screen.dart';
 import 'gestionar_usuarios_screen.dart';
 import 'ver_reportes_screen.dart';
@@ -19,6 +20,7 @@ class AdminHomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Panel de Administrador'),
         actions: [
+          const NotificationButton(),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/data_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../models/mantenimiento_model.dart';
+import '../../services/notification_service.dart';
 
 class CompletarMantenimientoScreen extends StatefulWidget {
   final Mantenimiento mantenimiento;
@@ -114,9 +117,9 @@ class _CompletarMantenimientoScreenState extends State<CompletarMantenimientoScr
                   prefixIcon: Icon(Icons.attach_money),
                   hintText: 'Ej: 1500.00',
                 ),
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 validator: (value) {
-                  if (value?.isEmpty ?? true) return null; // Opcional
+                  if (value?.isEmpty ?? true) return null;
                   if (double.tryParse(value!) == null) return 'Debe ser un número';
                   return null;
                 },
@@ -338,10 +341,11 @@ class _CompletarMantenimientoScreenState extends State<CompletarMantenimientoScr
 
     try {
       final dataProvider = Provider.of<DataProvider>(context, listen: false);
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
       final Map<String, dynamic> datos = {
         'estado': 'completado',
-        'fechaRealizada': DateTime.now(),
+        'fechaRealizada': Timestamp.fromDate(DateTime.now()),
         'duracion': int.parse(_duracionController.text),
         'repuestos': _repuestos,
         'observaciones': _observacionesController.text.trim().isEmpty 
@@ -349,24 +353,40 @@ class _CompletarMantenimientoScreenState extends State<CompletarMantenimientoScr
             : _observacionesController.text.trim(),
       };
 
-      // Agregar costo si se proporcionó
       if (_costoController.text.trim().isNotEmpty) {
         datos['costo'] = double.parse(_costoController.text);
       }
 
-      // Agregar próximo mantenimiento si se seleccionó
       if (_proximoMantenimiento != null) {
-        datos['proximoMantenimiento'] = _proximoMantenimiento;
+        datos['proximoMantenimiento'] = Timestamp.fromDate(_proximoMantenimiento!);
       }
 
       await dataProvider.actualizarMantenimiento(widget.mantenimiento.id, datos);
 
-      // Si hay próximo mantenimiento, actualizar el equipo
+      // Actualizar equipo
+      final equipoData = <String, dynamic>{
+        'ultimoMantenimiento': Timestamp.fromDate(DateTime.now()),
+        'estado': 'activo',
+      };
+
       if (_proximoMantenimiento != null) {
-        await dataProvider.actualizarEquipo(widget.mantenimiento.equipoId, {
-          'proximoMantenimiento': _proximoMantenimiento,
-          'ultimoMantenimiento': DateTime.now(),
-        });
+        equipoData['proximoMantenimiento'] = Timestamp.fromDate(_proximoMantenimiento!);
+      }
+
+      await dataProvider.actualizarEquipo(widget.mantenimiento.equipoId, equipoData);
+
+      // ✅ NOTIFICAR a todos los admins
+      final usuarios = await FirebaseFirestore.instance
+          .collection('users')
+          .where('rol', isEqualTo: 'admin')
+          .get();
+
+      for (var doc in usuarios.docs) {
+        await NotificationService().notificarMantenimientoCompletado(
+          userId: doc.id,
+          equipoNombre: widget.mantenimiento.equipoNombre,
+          tecnicoNombre: authProvider.usuario?.nombre ?? 'Técnico',
+        );
       }
 
       if (!mounted) return;

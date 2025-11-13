@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/data_provider.dart';
 import '../../models/equipo_model.dart';
 import '../../models/reporte_model.dart';
+import '../../services/notification_service.dart';
 
 class CrearReporteScreen extends StatefulWidget {
   final Equipo equipo;
@@ -22,7 +23,7 @@ class _CrearReporteScreenState extends State<CrearReporteScreen> {
   
   String _prioridadSeleccionada = 'media';
   bool _isLoading = false;
-  final List<String> _fotosUrls = []; // Por ahora sin fotos
+  final List<String> _fotosUrls = [];
 
   @override
   Widget build(BuildContext context) {
@@ -261,7 +262,22 @@ class _CrearReporteScreenState extends State<CrearReporteScreen> {
         fechaReporte: DateTime.now(),
       );
 
-      await dataProvider.crearReporte(nuevoReporte);
+      final reporteId = await dataProvider.crearReporte(nuevoReporte);
+
+      // ✅ NOTIFICAR A TODOS LOS ADMINS (SIN IMPORTAR LA PRIORIDAD)
+      final usuarios = await FirebaseFirestore.instance
+          .collection('users')
+          .where('rol', isEqualTo: 'admin')
+          .get();
+
+      for (var doc in usuarios.docs) {
+        await NotificationService().notificarNuevoReporte(
+          adminId: doc.id,
+          equipoNombre: widget.equipo.nombre,
+          reporteId: reporteId,
+          prioridad: _prioridadSeleccionada,
+        );
+      }
 
       if (!mounted) return;
       
